@@ -3,68 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kway1n — fast, lightweight system tools</title>
-<meta name="description" content="kway1n builds small, fast system and developer tools written in Rust.">
+<title>kway1n - fast, lightweight system tools</title>
+<meta name="description" content="kway1n builds small, fast system and developer tools written in Rust: safe system cleanup with preview, file utilities and lightweight performance monitoring.">
+<meta property="og:title" content="kway1n - fast, lightweight system tools">
+<meta property="og:description" content="kway1n builds small, fast system and developer tools written in Rust: safe system cleanup with preview, file utilities and lightweight performance monitoring.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>
-:root{--bg:#0f1115;--fg:#e8eaee;--muted:#9aa3b2;--card:#171a21;--line:#262b35;--accent:#e0783a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.logo{font-weight:700;font-size:20px;letter-spacing:.5px}
-.logo span{color:var(--accent)}
-nav a{color:var(--muted);text-decoration:none;margin-left:20px;font-size:15px}
-nav a:hover{color:var(--fg)}
-.hero{padding:72px 0 56px}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 18px}
-.lead{color:var(--muted);font-size:18px;max-width:640px;margin:0}
-section{padding:40px 0;border-top:1px solid var(--line)}
-h2{font-size:24px;margin:0 0 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
-.card h3{margin:0 0 8px;font-size:18px}
-.card p{margin:0;color:var(--muted);font-size:15px}
-.contact a{color:var(--accent);text-decoration:none;font-weight:600}
-footer{padding:28px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
-</style>
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="wrap">
+<div class="strip"><b>Currently building:</b> kway1n Cleanup v0.3 &mdash; preview builds in internal testing <a href="changelog.html">See the changelog &rarr;</a></div><div class="wrap">
 <header>
-  <div class="logo">kway<span>1</span>n</div>
-  <nav><a href="#tools">Tools</a><a href="#approach">Approach</a><a href="#contact">Contact</a></nav>
+  <a class="logo" href="index.html">kway<span>1</span>n</a>
+  <nav><a href="tools/index.html">Tools</a><a href="blog/index.html">Blog</a><a href="work/index.html">Work</a><a href="changelog.html">Changelog</a><a href="about.html">About</a></nav>
 </header>
-
 <div class="hero">
   <h1>Fast, lightweight system tools</h1>
   <p class="lead">kway1n builds small, fast system and developer tools written in Rust. Simple utilities that do one job well and stay out of your way.</p>
 </div>
-
 <section id="tools">
   <h2>What we build</h2>
   <div class="grid">
-    <div class="card"><h3>System cleanup</h3><p>Find and remove temporary files, caches and leftovers safely, with a clear preview before anything is deleted.</p></div>
-    <div class="card"><h3>File utilities</h3><p>Quick search, duplicate detection and bulk operations for large folders.</p></div>
-    <div class="card"><h3>Performance insight</h3><p>Lightweight monitoring of disk, memory and process usage without heavy background services.</p></div>
+    <a class="card" href="tools/cleanup.html"><h3>System cleanup</h3><p>Find and remove temporary files, caches and leftovers safely, with a clear preview before anything is deleted.</p></a>
+    <a class="card" href="tools/files.html"><h3>File utilities</h3><p>Quick search, duplicate detection and bulk operations for large folders.</p></a>
+    <a class="card" href="tools/monitor.html"><h3>Performance insight</h3><p>Lightweight monitoring of disk, memory and process usage without heavy background services.</p></a>
   </div>
 </section>
-
 <section id="approach">
   <h2>Approach</h2>
   <div class="grid">
     <div class="card"><h3>Rust core</h3><p>Memory-safe, native performance and a small footprint.</p></div>
     <div class="card"><h3>Safe by default</h3><p>Nothing is changed without a preview and a clear confirmation step.</p></div>
-    <div class="card"><h3>Cloud ready</h3><p>Build, test and release pipelines run in the cloud on AWS.</p></div>
+    <div class="card"><h3>Cloud ready</h3><p>Our build, test and release pipeline is being built on AWS.</p></div>
   </div>
 </section>
-
+<section id="work"><h2>We also build websites</h2><div class="grid"><div class="card" style="padding:0;overflow:hidden"><img src="work/stone-mansion/cover.jpg" alt="Boutique hotel (concept) concept site preview" loading="lazy" style="width:100%;height:auto;display:block;border-bottom:1px solid var(--line)"><div style="padding:18px 20px"><h3>Boutique hotel (concept)</h3><p>Concept site for a boutique stone mansion hotel, built around a light-of-the-day scroll animation.</p><p style="margin-top:12px"><a href="work/stone-mansion/">View concept &rarr;</a></p></div></div><div class="card" style="padding:0;overflow:hidden"><img src="work/desert-glamping/cover.jpg" alt="Glamping camp (concept) concept site preview" loading="lazy" style="width:100%;height:auto;display:block;border-bottom:1px solid var(--line)"><div style="padding:18px 20px"><h3>Glamping camp (concept)</h3><p>Concept site for a desert glamping and stargazing camp, with a night-sky scrollytelling story.</p><p style="margin-top:12px"><a href="work/desert-glamping/">View concept &rarr;</a></p></div></div><div class="card" style="padding:0;overflow:hidden"><img src="work/olive-oil/cover.jpg" alt="Olive oil brand (concept) concept site preview" loading="lazy" style="width:100%;height:auto;display:block;border-bottom:1px solid var(--line)"><div style="padding:18px 20px"><h3>Olive oil brand (concept)</h3><p>Concept site for a single-estate olive oil brand, with bilingual EN/TR copy and an order-request form.</p><p style="margin-top:12px"><a href="work/olive-oil/">View concept &rarr;</a></p></div></div></div><p style="margin-top:16px"><a href="work/index.html">See all work &rarr;</a></p></section>
+<section id="blog"><h2>Latest from the blog</h2><div class="grid"><a class="card" href="blog/build-test-release-pipeline-on-aws.html"><div class="meta">November 25, 2026</div><h3>Our build, test and release pipeline on AWS</h3><p>Our build, test and release pipeline is being built on AWS: where builds and tests run, where artifacts go, and what comes later.</p></a><a class="card" href="blog/performance-monitoring-without-a-service.html"><div class="meta">November 13, 2026</div><h3>Performance monitoring without a background service</h3><p>Why a monitoring tool does not need to run all day, and how to read disk, memory and process data on demand.</p></a><a class="card" href="blog/finding-duplicate-files-fast.html"><div class="meta">November 4, 2026</div><h3>Finding duplicate files fast: size buckets, partial hashing, then full hashes</h3><p>A three-stage approach to duplicate detection that avoids reading most of the disk.</p></a></div></section>
+<section id="roadmap"><h2>Roadmap</h2><ul class="road"><li><span class="badge done">Done</span><em>Oct 2026</em><span>Core scanner, plan format and read-only scan report</span></li><li><span class="badge done">Done</span><em>Nov 2026</em><span>Duplicate detection prototype: size buckets, partial hash, full hash</span></li><li><span class="badge prog">In progress</span><em>Dec 2026</em><span>Cleanup v0.3: review step and move to trash, in internal testing</span></li><li><span class="badge prog">In progress</span><em>Q1 2027</em><span>Windows installer and release pipeline with code signing</span></li><li><span class="badge plan">Planned</span><em>Q1 2027</em><span>First public release of the desktop application (target: March 1, 2027)</span></li><li><span class="badge plan">Planned</span><em>2027</em><span>Linux and macOS builds after the first release</span></li></ul>
+<p style="color:var(--muted);font-size:14px;margin-top:14px">Dates are targets and may move. Details in the <a href="changelog.html">changelog</a>.</p></section>
 <section id="contact" class="contact">
   <h2>Contact</h2>
   <p>Questions or early access: <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></p>
 </section>
-
-<footer>© 2026 kway1n</footer>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
 </div>
 </body>
 </html>
