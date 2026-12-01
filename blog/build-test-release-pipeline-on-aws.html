@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our build, test and release pipeline on AWS - kway1n blog</title>
+<meta name="description" content="Our build, test and release pipeline is being built on AWS: where builds and tests run, where artifacts go, and what comes later.">
+<meta property="og:title" content="Our build, test and release pipeline on AWS - kway1n blog">
+<meta property="og:description" content="Our build, test and release pipeline is being built on AWS: where builds and tests run, where artifacts go, and what comes later.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/blog/build-test-release-pipeline-on-aws.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html">Tools</a><a href="../blog/index.html" class=on>Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="prose"><p class="meta"><a href="index.html">&larr; Blog</a> &middot; November 25, 2026</p><h1>Our build, test and release pipeline on AWS</h1>
+<p>A small team shipping a desktop application still needs a disciplined release process. Builds must be reproducible, tests must run on every change and a release must be something we can repeat, not something that depends on one person's laptop. Our build, test and release pipeline is being built on AWS. This note describes how we are setting it up and in which order.</p>
+
+<h2>The shape of the pipeline</h2>
+<p>The pipeline has four stages: build, test, package and publish. A change to the main branch triggers the first stage, and a failure at any stage stops everything after it. The first stages we are setting up are build and test, with artifact storage. Signing and automated publishing come after that. The services we are building around are common ones: CodeBuild for compute, S3 for artifacts and CloudFront for distribution later, with IAM roles tying them together.</p>
+
+<h2>Build</h2>
+<p>We are moving our builds to CodeBuild so every run starts in a clean container. A clean environment matters because Rust builds can accidentally depend on whatever is installed on a developer machine. The build definition pins the toolchain version, so a compiler update is an explicit change in the repository, not something that happens to us:</p>
+<pre><code>version: 0.2
+phases:
+  install:
+    commands:
+      - rustup toolchain install 1.82.0 --profile minimal
+      - rustup default 1.82.0
+  build:
+    commands:
+      - cargo build --release --locked
+cache:
+  paths:
+    - /root/.cargo/registry/**/*
+    - target/**/*</code></pre>
+<p>The <code>--locked</code> flag makes the build fail if the lock file would change, which keeps dependency versions identical between runs. The cache entries at the bottom address the longer compile times mentioned in our note on Rust: dependencies are restored from cache and only changed crates rebuild.</p>
+
+<h2>Test</h2>
+<p>Tests run in the same build environment, in two groups. Unit tests cover the scanner rules, the plan format and the duplicate stages. Filesystem tests create temporary directory trees, including awkward cases such as long names, symlinks and read-only files, then run the real scan and apply code against them. Because the cleanup tool deletes things, the filesystem tests carry most of our confidence. We also run <code>cargo clippy</code> with warnings as errors and <code>cargo fmt --check</code>, so style is not a topic in review.</p>
+<p>Since the product targets Windows first, Windows is the first target we are adding to the test stage. Linux and macOS jobs follow as those platforms move up the roadmap.</p>
+
+<h2>Artifacts</h2>
+<p>Build outputs are stored in an S3 bucket under a path containing the version and commit identifier, together with a SHA-256 checksum. The bucket has versioning enabled and public access blocked, so nothing in it is directly reachable from the internet. This is what lets us trace a build back to an exact commit and log.</p>
+
+<h2>Access and secrets</h2>
+<p>Each stage gets an IAM role with only the permissions it needs. The build role can write to the artifact bucket, and later roles will be able to read artifacts without being able to change the pipeline definition. Secrets belong in a managed secret store and are injected at run time, never committed to the repository.</p>
+
+<h2>What comes next</h2>
+<p>The next steps, in order, are packaging the Windows installer, code signing, and a separate publish step that needs a deliberate action such as a tag in the repository. Distribution through CloudFront over HTTPS and a staged update flow follow once the first public release is closer. Keeping publish separate from build means a green build will never ship by itself.</p>
+
+<h2>What we want from it</h2>
+<ul>
+<li>Any commit can be rebuilt later and produces the same result.</li>
+<li>A release can be traced back to an exact commit, build log and checksum.</li>
+<li>No step relies on a single person's machine.</li>
+<li>The pipeline definition lives in the repository and goes through the same review as code.</li>
+</ul>
+<p>We will write about signing and publishing when they run end to end. Questions about our engineering approach are welcome at <a href="mailto:founder@kway1n.top">founder@kway1n.top</a>.</p>
+
+<h2>What's next</h2><p>We are setting up build, test and artifact storage first, then the Windows installer, code signing and a separate publish step. We will describe each once it runs end to end.</p>
+<div class="note"><p>Related changelog entry: <a href="../changelog.html#cl-v030">v0.3.0-dev</a></p></div></div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
+</div>
+</body>
+</html>

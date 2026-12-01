@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why we write our system tools in Rust - kway1n blog</title>
+<meta name="description" content="Memory safety, predictable performance and a single static binary: the reasons we chose Rust for small system utilities.">
+<meta property="og:title" content="Why we write our system tools in Rust - kway1n blog">
+<meta property="og:description" content="Memory safety, predictable performance and a single static binary: the reasons we chose Rust for small system utilities.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/blog/rust-for-system-tools.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html">Tools</a><a href="../blog/index.html" class=on>Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="prose"><p class="meta"><a href="index.html">&larr; Blog</a> &middot; October 6, 2026</p><h1>Why we write our system tools in Rust</h1>
+<p>System tools sit close to things that can go wrong. They walk directories, open very many files, read process tables and, in the case of a cleanup tool, delete data. When we started kway1n we spent a few weeks comparing languages for this kind of work. We settled on Rust, and this note explains why, including the parts that are not free.</p>
+
+<h2>Memory safety where it matters</h2>
+<p>A file utility handles untrusted input all the time: file names with odd encodings, paths that are longer than expected, symlink loops, files that change while we read them. In C or C++ each of those is a place where a small mistake becomes a crash or a security bug. Rust's ownership model removes whole classes of these problems at compile time: use-after-free, double free, data races between threads. We still have logic bugs, but a lot fewer of them are memory corruption bugs, and those are the hardest to debug on a user's machine we cannot see.</p>
+
+<h2>Predictable performance</h2>
+<p>There is no garbage collector, so there are no pauses in the middle of a scan. When a tool touches millions of directory entries, the shape of memory use matters. In Rust we can decide when to allocate, reuse buffers across iterations and keep the working set small. A typical hot loop in our scanner looks like this:</p>
+<pre><code>use std::fs;
+use std::path::Path;
+
+fn total_size(root: &amp;Path) -&gt; std::io::Result&lt;u64&gt; {
+    let mut total = 0u64;
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        for entry in fs::read_dir(&amp;dir)? {
+            let entry = entry?;
+            let meta = entry.metadata()?;
+            if meta.is_dir() {
+                stack.push(entry.path());
+            } else {
+                total += meta.len();
+            }
+        }
+    }
+    Ok(total)
+}</code></pre>
+<p>This is deliberately plain. It uses an explicit stack instead of recursion, so a very deep tree cannot overflow the call stack, and it returns errors instead of hiding them. In the real tool a failure on one directory is recorded and the scan continues, but the structure is the same.</p>
+
+<h2>One binary, no runtime</h2>
+<p>A desktop utility should install quickly and not depend on anything else being present. Rust compiles to a native executable with the standard library linked in, so there is no interpreter to ship and no virtual machine to start. Start-up is measured in milliseconds, which matters for a tool people open for a quick job. It also keeps the footprint small: our early builds of the cleanup core are a few megabytes, and idle memory is low because there is nothing running when the tool is not scanning.</p>
+
+<h2>Errors as values</h2>
+<p>The <code>Result</code> type pushes us to handle failures where they happen. For a cleanup tool this is not a style preference. Deleting a file can fail because it is open, because it is read-only, or because the user lacks permission. Each of these needs a different message, and none of them should abort the whole operation. Modelling them as an enum makes the decision explicit:</p>
+<pre><code>#[derive(Debug)]
+enum RemoveOutcome {
+    Moved,
+    Skipped(SkipReason),
+    Failed(std::io::Error),
+}
+
+#[derive(Debug)]
+enum SkipReason {
+    InUse,
+    Protected,
+    ChangedSincePreview,
+}</code></pre>
+<p>The compiler forces every caller to deal with each case, so a new failure mode cannot be silently ignored.</p>
+
+<h2>Cross-platform without a rewrite</h2>
+<p>We are building Windows first, but we do not want to rewrite the core for Linux and macOS later. Rust's conditional compilation lets us keep platform specifics, such as where temporary files live or how to move something to the trash, behind small modules with a shared interface. The scanning, planning and reporting code does not know which system it runs on.</p>
+
+<h2>The costs</h2>
+<p>Rust is not free. Compile times are longer than we would like, the borrow checker takes a while to get used to, and some desktop libraries are less mature than their equivalents in older ecosystems. We accept these trade-offs. Longer builds are why we put effort into caching in our build pipeline, and a stricter compiler is a reasonable price for tools that touch user files.</p>
+
+<h2>What we do not claim</h2>
+<p>Choosing Rust does not guarantee correct software. It removes one category of bugs and gives us good performance, but the design of the tool, especially around deletion, matters far more. The next note describes how we approach that part.</p>
+<p>kway1n is still in development and nothing here is released yet. If you want to follow along, write to <a href="mailto:founder@kway1n.top">founder@kway1n.top</a>.</p>
+
+<h2>What's next</h2><p>We are extending the core crate with the plan format and restore log, and a first Linux build of the library is planned for testing. See the changelog for progress.</p>
+<div class="note"><p>Related changelog entry: <a href="../changelog.html#cl-v010">v0.1.0-dev</a></p></div></div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
+</div>
+</body>
+</html>

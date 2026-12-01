@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance monitoring without a background service - kway1n blog</title>
+<meta name="description" content="Why a monitoring tool does not need to run all day, and how to read disk, memory and process data on demand.">
+<meta property="og:title" content="Performance monitoring without a background service - kway1n blog">
+<meta property="og:description" content="Why a monitoring tool does not need to run all day, and how to read disk, memory and process data on demand.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/blog/performance-monitoring-without-a-service.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html">Tools</a><a href="../blog/index.html" class=on>Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="prose"><p class="meta"><a href="index.html">&larr; Blog</a> &middot; November 13, 2026</p><h1>Performance monitoring without a background service</h1>
+<p>Many monitoring tools install a service that starts with the computer, samples data every few seconds and stores it. That has real value for servers. On a personal machine it often means the tool that helps you find what is using resources becomes one of the things using resources. For our performance tool we asked a different question: what can we offer when nothing runs in the background at all?</p>
+
+<h2>Sample on demand</h2>
+<p>The core idea is simple. The monitor takes samples while its window or command is open, and stops when it is closed. There is no daemon, no scheduled task and no start-up entry. When someone opens the tool they see the current state of the machine, and while they watch, it refreshes. When they close it, it leaves nothing behind.</p>
+<p>The data we care about is modest: disk usage per volume and per folder, memory use per process, CPU time per process, and a few system totals. All of this can be read from the operating system directly, so no driver or privileged component is needed. A simplified process sampling loop looks like this:</p>
+<pre><code>use sysinfo::{System, ProcessesToUpdate};
+use std::{thread, time::Duration};
+
+fn watch(top_n: usize, interval: Duration, rounds: usize) {
+    let mut sys = System::new();
+    for _ in 0..rounds {
+        sys.refresh_processes(ProcessesToUpdate::All, true);
+        let mut procs: Vec&lt;_&gt; = sys.processes().values().collect();
+        procs.sort_by_key(|p| std::cmp::Reverse(p.memory()));
+        for p in procs.iter().take(top_n) {
+            println!("{:&gt;8} MiB  {}", p.memory() / 1_048_576, p.name().to_string_lossy());
+        }
+        println!("---");
+        thread::sleep(interval);
+    }
+}</code></pre>
+
+<h2>CPU needs two readings</h2>
+<p>CPU usage is not a value you can read once. It is a rate, computed from the difference between two readings of accumulated CPU time. The first sample after start-up has nothing to compare against, so we take an initial reading, wait a short interval and then report. Showing a number before it is meaningful is a common mistake in monitoring tools, and we prefer a brief "measuring" state to a wrong value.</p>
+
+<h2>Keeping the sampler cheap</h2>
+<p>Reading everything on every refresh is wasteful. We refresh only the fields the current view needs. A view that shows memory per process does not need open file handles or command lines. Disk usage per folder is the most expensive item, because it means walking directories, so it runs only when requested and reuses the scanner from our cleanup tool, with the same cancellation support. Between samples the tool sleeps, and its own CPU use stays close to zero.</p>
+
+<h2>History without a service</h2>
+<p>Without a background process there is no continuous history, and we think that is an acceptable trade-off for a first version. What we can do is snapshots. The user can save the current state to a small file, and compare it to an earlier one: which folders grew since last month, which processes now use more memory. This answers the question people actually ask, which is usually "what changed", without recording anything all day.</p>
+<pre><code>#[derive(Serialize, Deserialize)]
+struct Snapshot {
+    taken: SystemTime,
+    volumes: Vec&lt;VolumeUsage&gt;,
+    top_folders: Vec&lt;(PathBuf, u64)&gt;,
+}
+
+fn growth(old: &amp;Snapshot, new: &amp;Snapshot) -&gt; Vec&lt;(PathBuf, i64)&gt; {
+    let before: HashMap&lt;_, _&gt; = old.top_folders.iter().cloned().collect();
+    let mut diff: Vec&lt;_&gt; = new.top_folders.iter()
+        .map(|(p, s)| (p.clone(), *s as i64 - *before.get(p).unwrap_or(&amp;0) as i64))
+        .filter(|(_, d)| *d != 0)
+        .collect();
+    diff.sort_by_key(|(_, d)| std::cmp::Reverse(*d));
+    diff
+}</code></pre>
+
+<h2>Read-only by design</h2>
+<p>The monitor does not end processes, change priorities or modify settings in its first version. It reports. If we later add actions, they will follow the same preview and confirmation rules as our other tools. For now, read-only means there is little that can go wrong, and the tool can run without elevated rights.</p>
+
+<h2>Limits</h2>
+<p>Some information needs elevated access, such as details about other users' processes or certain protected system folders. The tool shows what it can read and says clearly when something is unavailable, instead of displaying zero. And a tool that does not run continuously cannot tell you what happened at 3 a.m. We think that is fine for the job we are targeting, and we are open to optional lightweight logging later if there is demand.</p>
+<p>This monitor is in development. To hear when it is ready, write to <a href="mailto:founder@kway1n.top">founder@kway1n.top</a>.</p>
+
+<h2>What's next</h2><p>The snapshot comparison view is the next piece, followed by a closer look at how the monitor reads data on Linux and macOS before those ports start.</p>
+<div class="note"><p>Related changelog entry: <a href="../changelog.html#cl-v021">v0.2.1-dev</a></p></div></div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
+</div>
+</body>
+</html>

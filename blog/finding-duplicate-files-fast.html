@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding duplicate files fast: size buckets, partial hashing, then full hashes - kway1n blog</title>
+<meta name="description" content="A three-stage approach to duplicate detection that avoids reading most of the disk.">
+<meta property="og:title" content="Finding duplicate files fast: size buckets, partial hashing, then full hashes - kway1n blog">
+<meta property="og:description" content="A three-stage approach to duplicate detection that avoids reading most of the disk.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/blog/finding-duplicate-files-fast.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html">Tools</a><a href="../blog/index.html" class=on>Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="prose"><p class="meta"><a href="index.html">&larr; Blog</a> &middot; November 4, 2026</p><h1>Finding duplicate files fast: size buckets, partial hashing, then full hashes</h1>
+<p>The obvious way to find duplicate files is to hash every file and group by hash. It is correct and it is slow, because it reads every byte of every file even when most files are clearly unique. For a photo library or a project archive with hundreds of gigabytes, that can take a long time and wear the disk for no reason. Our duplicate finder uses three stages, each cheaper than the next, and only sends files forward when they still look like candidates.</p>
+
+<h2>Stage one: group by size</h2>
+<p>Two files with different sizes cannot be identical. Collecting file sizes needs only directory metadata, no file contents, so it is very fast. We build a map from size to the list of paths:</p>
+<pre><code>use std::collections::HashMap;
+
+fn bucket_by_size(paths: impl Iterator&lt;Item = PathBuf&gt;) -&gt; HashMap&lt;u64, Vec&lt;PathBuf&gt;&gt; {
+    let mut buckets: HashMap&lt;u64, Vec&lt;PathBuf&gt;&gt; = HashMap::new();
+    for p in paths {
+        if let Ok(meta) = std::fs::metadata(&amp;p) {
+            if meta.is_file() &amp;&amp; meta.len() &gt; 0 {
+                buckets.entry(meta.len()).or_default().push(p);
+            }
+        }
+    }
+    buckets.retain(|_, v| v.len() &gt; 1);
+    buckets
+}</code></pre>
+<p>The last line is where the saving happens. Any bucket with a single file is dropped. On typical folders this removes the large majority of files before a single byte is read. We also skip empty files, since every empty file is trivially equal to every other and reporting them is noise.</p>
+
+<h2>Stage two: partial hash</h2>
+<p>Files that share a size might still differ, and most of the time they differ early. We read a small slice, for example the first 4 KiB, and hash it. Files whose slices differ are split into separate groups and dropped if they end up alone. For larger files we add a slice from the end, because formats with identical headers, such as many video or document containers, often differ near the tail.</p>
+<pre><code>fn partial_hash(path: &amp;Path, len: u64) -&gt; std::io::Result&lt;u64&gt; {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut f = std::fs::File::open(path)?;
+    let mut hasher = blake3::Hasher::new();
+    let mut buf = [0u8; 4096];
+    let n = f.read(&amp;mut buf)?;
+    hasher.update(&amp;buf[..n]);
+    if len &gt; 8192 {
+        f.seek(SeekFrom::End(-4096))?;
+        let n = f.read(&amp;mut buf)?;
+        hasher.update(&amp;buf[..n]);
+    }
+    Ok(u64::from_le_bytes(hasher.finalize().as_bytes()[..8].try_into().unwrap()))
+}</code></pre>
+<p>Reading two small slices per file costs a couple of disk reads, regardless of how large the file is. A group of ten 2 GB files is narrowed down while reading well under a megabyte in total.</p>
+
+<h2>Stage three: full hash</h2>
+<p>Only files that survived both earlier stages get a full-content hash. At this point the set is small and the probability of a real duplicate is high, so reading the whole file is worth it. We use a fast cryptographic hash and stream the file in large blocks so memory use stays flat. Files are hashed in parallel, with the number of threads limited, because on a spinning disk more threads can slow things down through seek contention.</p>
+
+<h2>Confirming equality</h2>
+<p>A matching hash is strong evidence, not a proof. Before presenting a group as duplicates for deletion, the tool compares the files byte by byte as a final check. This costs one more read of files we already know are probably equal, and it removes any argument about hash collisions. For a tool that offers to remove files, we prefer certainty.</p>
+
+<h2>Practical details</h2>
+<ul>
+<li>Hard links and symlinks to the same file are detected through file identity and are not reported as duplicates, since removing one does not free space.</li>
+<li>Results are grouped, and we never preselect every copy in a group. At least one file always stays unmarked.</li>
+<li>Deletions from this tool go through the same plan, preview and trash flow as the cleanup tool.</li>
+<li>Scans can be cancelled at any point, and partial results are discarded cleanly.</li>
+</ul>
+
+<h2>Where it can still be slow</h2>
+<p>Many large files of identical size and similar content, such as disk images of the same system, will reach stage three in numbers. That is the honest worst case. We report progress by bytes remaining so the user can see what is happening and stop whenever they like.</p>
+<p>This work is part of the file utilities we are building and is not released yet. Questions are welcome at <a href="mailto:founder@kway1n.top">founder@kway1n.top</a>.</p>
+
+<h2>What's next</h2><p>Next we are building the duplicate review screen on top of the same plan and preview flow, and testing the staged hashing on larger folders in internal builds.</p>
+<div class="note"><p>Related changelog entry: <a href="../changelog.html#cl-v020">v0.2.0-dev</a></p></div></div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing a cleanup tool that never deletes without a preview - kway1n blog</title>
+<meta name="description" content="How a dry-run, a written plan file and a move-to-trash step keep a cleanup tool from doing damage.">
+<meta property="og:title" content="Designing a cleanup tool that never deletes without a preview - kway1n blog">
+<meta property="og:description" content="How a dry-run, a written plan file and a move-to-trash step keep a cleanup tool from doing damage.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/blog/cleanup-tool-with-preview.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html">Tools</a><a href="../blog/index.html" class=on>Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="prose"><p class="meta"><a href="index.html">&larr; Blog</a> &middot; October 21, 2026</p><h1>Designing a cleanup tool that never deletes without a preview</h1>
+<p>Cleanup tools have a bad reputation, and some of it is deserved. A tool that promises to free space and then removes something you needed is worse than no tool. When we designed the first kway1n product we started from one rule: nothing is deleted unless the user has seen exactly what will happen, and anything removed can be brought back.</p>
+
+<h2>Step one: scan is read-only</h2>
+<p>The scanner never modifies anything. It walks the locations it knows about, such as user temporary folders, application caches and leftover installer files, and produces a list of candidates. Each candidate has a path, a size, a category and the rule that matched it. Keeping the scan strictly read-only means it is always safe to run, and it lets us test the matching rules against real directory trees without risk.</p>
+
+<h2>Step two: the plan</h2>
+<p>The output of a scan is not a list of things to delete. It is a plan, a file on disk that describes what the tool would do. A plan entry looks roughly like this:</p>
+<pre><code>#[derive(Serialize, Deserialize)]
+struct PlanEntry {
+    path: PathBuf,
+    size: u64,
+    modified: SystemTime,
+    category: Category,
+    rule: String,
+    action: Action, // Trash, Skip
+}
+
+#[derive(Serialize, Deserialize)]
+struct Plan {
+    created: SystemTime,
+    entries: Vec&lt;PlanEntry&gt;,
+}</code></pre>
+<p>Writing the plan to a file has three benefits. The user can read it, and we can show it as a preview grouped by category with sizes. The plan is a fixed record of what was approved, so there is no gap between what the preview showed and what the tool later does. And it makes the tool scriptable: a command line mode can write a plan, a person can review it, and a second command can apply it.</p>
+
+<h2>Step three: the dry run</h2>
+<p>Before applying anything, the tool can do a dry run. It walks the plan, checks every entry as it would for real and reports the result without touching a file. This catches problems early: a file that is now in use, a path that no longer exists, a folder that has grown since the scan. In code the dry run and the real run share one function, with a flag controlling whether the final operation happens:</p>
+<pre><code>fn apply(plan: &amp;Plan, dry_run: bool) -&gt; Vec&lt;(PathBuf, RemoveOutcome)&gt; {
+    let mut results = Vec::new();
+    for e in &amp;plan.entries {
+        let outcome = match recheck(e) {
+            Err(reason) =&gt; RemoveOutcome::Skipped(reason),
+            Ok(()) if dry_run =&gt; RemoveOutcome::Moved,
+            Ok(()) =&gt; match move_to_trash(&amp;e.path) {
+                Ok(()) =&gt; RemoveOutcome::Moved,
+                Err(err) =&gt; RemoveOutcome::Failed(err),
+            },
+        };
+        results.push((e.path.clone(), outcome));
+    }
+    results
+}</code></pre>
+<p>Sharing the code path matters. If the dry run used separate logic, it could report success and the real run could behave differently. Here the only difference is the last call.</p>
+
+<h2>Re-checking before acting</h2>
+<p>Time passes between a scan and an apply. The <code>recheck</code> function compares each file against the plan: the same size, the same modification time, not currently locked by another process, and not inside a protected location. If anything changed, the entry is skipped and reported. A plan is an approval for the state of the disk at the time of the scan, not a blank cheque.</p>
+
+<h2>Trash, not delete</h2>
+<p>The default action is to move files to the system trash or recycle bin, not to remove them permanently. The user sees the space freed after emptying the trash, and until then every action is reversible. We also write a small log of each run, listing what was moved and from where, so a restore does not depend on remembering paths.</p>
+
+<h2>Protected locations</h2>
+<p>Some paths are never candidates, regardless of rules: system directories, the user's documents, and anything the user adds to an exclusion list. This check happens in the scanner and again in the re-check, so a bug in one place does not remove the protection.</p>
+
+<h2>What users see</h2>
+<p>The interface follows the same order: scan, review the plan grouped by category, optionally untick entries, run a dry run, then confirm. Confirmation states the number of items and total size in plain words. We would rather have one extra click than one surprised user.</p>
+<p>The tool is in development. Updates and early access notices go to anyone who writes to <a href="mailto:founder@kway1n.top">founder@kway1n.top</a>.</p>
+
+<h2>What's next</h2><p>The next step is a restore command that reads the run log and puts items back at their original paths, followed by the Windows installer. Both are tracked in the changelog.</p>
+<div class="note"><p>Related changelog entry: <a href="../changelog.html#cl-v011">v0.1.1-dev</a></p></div></div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
+</div>
+</body>
+</html>
