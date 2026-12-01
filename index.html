@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kway1n — fast, lightweight system tools</title>
+<meta name="description" content="kway1n builds small, fast system and developer tools written in Rust.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0f1115;--fg:#e8eaee;--muted:#9aa3b2;--card:#171a21;--line:#262b35;--accent:#e0783a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-weight:700;font-size:20px;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+nav a{color:var(--muted);text-decoration:none;margin-left:20px;font-size:15px}
+nav a:hover{color:var(--fg)}
+.hero{padding:72px 0 56px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 18px}
+.lead{color:var(--muted);font-size:18px;max-width:640px;margin:0}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.contact a{color:var(--accent);text-decoration:none;font-weight:600}
+footer{padding:28px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">kway<span>1</span>n</div>
+  <nav><a href="#tools">Tools</a><a href="#approach">Approach</a><a href="#contact">Contact</a></nav>
+</header>
+
+<div class="hero">
+  <h1>Fast, lightweight system tools</h1>
+  <p class="lead">kway1n builds small, fast system and developer tools written in Rust. Simple utilities that do one job well and stay out of your way.</p>
+</div>
+
+<section id="tools">
+  <h2>What we build</h2>
+  <div class="grid">
+    <div class="card"><h3>System cleanup</h3><p>Find and remove temporary files, caches and leftovers safely, with a clear preview before anything is deleted.</p></div>
+    <div class="card"><h3>File utilities</h3><p>Quick search, duplicate detection and bulk operations for large folders.</p></div>
+    <div class="card"><h3>Performance insight</h3><p>Lightweight monitoring of disk, memory and process usage without heavy background services.</p></div>
+  </div>
+</section>
+
+<section id="approach">
+  <h2>Approach</h2>
+  <div class="grid">
+    <div class="card"><h3>Rust core</h3><p>Memory-safe, native performance and a small footprint.</p></div>
+    <div class="card"><h3>Safe by default</h3><p>Nothing is changed without a preview and a clear confirmation step.</p></div>
+    <div class="card"><h3>Cloud ready</h3><p>Build, test and release pipelines run in the cloud on AWS.</p></div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <h2>Contact</h2>
+  <p>Questions or early access: <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></p>
+</section>
+
+<footer>© 2026 kway1n</footer>
+</div>
+</body>
+</html>
