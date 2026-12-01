@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File utilities - kway1n</title>
+<meta name="description" content="Search large folders, find duplicate files without reading the whole disk, and apply bulk operations with a preview. Written in Rust, in development, Windows first.">
+<meta property="og:title" content="File utilities - kway1n">
+<meta property="og:description" content="Search large folders, find duplicate files without reading the whole disk, and apply bulk operations with a preview. Written in Rust, in development, Windows first.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/tools/files.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html" class=on>Tools</a><a href="../blog/index.html">Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="hero"><p><span class="badge">In development</span><span class="badge plain">Windows first, Linux and macOS planned</span></p>
+<h1>Fast file search, duplicates and bulk operations</h1><p class="lead">Search large folders, find duplicate files without reading the whole disk, and apply bulk operations with a preview.</p></div>
+<div class="prose">
+<h2>What it does</h2><p>File utilities cover three jobs: searching large folders quickly, finding duplicate files and applying the same operation to many files at once, such as moving or renaming.</p>
+<h2>How it works</h2><ol><li>Search reads directory metadata first and opens file contents only when you ask for a content match.</li><li>Duplicate detection runs in stages: group by size, compare a partial hash of the start and end, then hash the full content of the few files that remain.</li><li>Candidate groups are confirmed with a byte-by-byte comparison before they are shown.</li><li>Bulk operations produce a plan first. Renames and moves show the old and new path side by side.</li><li>Hard links and symlinks to the same file are not reported as duplicates.</li></ol>
+<h2>Example output</h2><pre><code>$ kway1n-files dupes D:\Pictures --dry-run
+Stage 1  size buckets      48,210 files -&gt; 2,164 candidates
+Stage 2  partial hash       2,164 files -&gt; 611 candidates
+Stage 3  full hash            611 files -&gt; 287 groups
+Confirm  byte compare         287 groups verified
+
+Duplicate groups: 287   Extra copies: 342
+Space held by extra copies: 5.2 GiB
+At least one file is kept unmarked in every group.
+Plan written to: dupes-plan-2026-12-01.json
+No files were changed (dry run).</code></pre>
+<p class="cap">Example output from an internal preview build. Paths and numbers are illustrative.</p>
+<h2>Interface sketch</h2><div class="win"><div class="bar"><i></i><i></i><i></i>&nbsp; kway1n Duplicates &mdash; interface sketch</div>
+<div class="body"><div class="list"><h4>Found</h4>
+<div class="row sel"><span>IMG_2041.jpg (kept)</span><span>4.1 MiB</span></div><div class="row"><span>IMG_2041 copy.jpg</span><span>4.1 MiB</span></div><div class="row"><span>backup\IMG_2041.jpg</span><span>4.1 MiB</span></div></div>
+<div class="prev"><h4>Preview</h4><p><b>Group 12 of 287</b></p><p>3 identical files, byte-compared</p><p>Extra copies: 2 (8.2 MiB)</p><p>Action: move to trash</p></div></div>
+<div class="btns"><span class="btn">Review and untick</span><span class="btn">Dry run</span><span class="btn pri">Confirm</span></div></div>
+<p class="cap">Interface sketch of a preview build. Layout and wording may change before release.</p>
+<h2>Safety approach</h2>
+<ul><li><b>Preview first.</b> Nothing changes until you have seen the exact list of what will happen.</li>
+<li><b>Explicit confirmation.</b> The confirm step states the number of items and the total size.</li>
+<li><b>Reversible by default.</b> Files go to the trash or recycle bin, with a restore log.</li>
+<li><b>Protected locations.</b> System directories and your documents are never candidates.</li></ul>
+<h2>Platforms</h2><p>Windows first, Linux and macOS planned. Written in Rust.</p>
+<h2>Status</h2><p><span class="badge">In development</span> Preview builds are in internal testing. There is no download yet. Progress is tracked in the <a href="../changelog.html">changelog</a>, and the engineering background is in <a href="../blog/finding-duplicate-files-fast.html">this blog post</a>.</p>
+<div class="note"><p>Get notified when it is ready: <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></p></div>
+</div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
+</div>
+</body>
+</html>
