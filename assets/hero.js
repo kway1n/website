@@ -7,9 +7,9 @@ var red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matche
 var c=hero.querySelector('canvas'),x=c&&c.getContext&&c.getContext('2d');
 if(x){
  var W,H,D=Math.min(window.devicePixelRatio||1,2),S=26,mx=-999,my=-999,t=0,auto=true,vis=true,raf=0;
- var size=function(){W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);if(red||!raf)draw()};
+ var size=function(){if(getComputedStyle(c).position!=='absolute'){c.style.display='none';if(raf)cancelAnimationFrame(raf);raf=0;vis=false;return}W=Math.min(c.clientWidth,2400);H=Math.min(c.clientHeight,1400);c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);if(red||!raf)draw()};
  var draw=function(){
-  raf=0;x.clearRect(0,0,W,H);
+  raf=0;if(c.style.display==='none')return;x.clearRect(0,0,W,H);
   if(auto){mx=W*(.62+.28*Math.cos(t/90));my=H*(.5+.35*Math.sin(t/70))}
   for(var gx=S/2;gx<W;gx+=S)for(var gy=S/2;gy<H;gy+=S){
    var dx=gx-mx,dy=gy-my,d=Math.sqrt(dx*dx+dy*dy),k=red?0:Math.max(0,1-d/200);
