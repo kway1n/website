@@ -14,7 +14,7 @@ if(x){
   for(var gx=S/2;gx<W;gx+=S)for(var gy=S/2;gy<H;gy+=S){
    var dx=gx-mx,dy=gy-my,d=Math.sqrt(dx*dx+dy*dy),k=red?0:Math.max(0,1-d/200);
    var w=Math.sin((gx+gy)/60+t/40)*.5+.5,px=gx-dx*k*.12,py=gy-dy*k*.12,r=1+k*2.4;
-   x.fillStyle=k>0?'rgba(224,120,58,'+(.18+k*.8)+')':'rgba(154,163,178,'+(.22+w*.16)+')';
+   x.fillStyle=k>0?'rgba(198,241,53,'+(.18+k*.8)+')':'rgba(154,163,178,'+(.22+w*.16)+')';
    if(k>.25&&((gx+gy)/S)%3<1)x.fillRect(px-r,py-r,r*2,r*2);else{x.beginPath();x.arc(px,py,r,0,6.283);x.fill()}
   }
   t++;if(!red&&vis&&!document.hidden)raf=requestAnimationFrame(draw);
