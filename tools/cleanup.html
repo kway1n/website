@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kway1n.top/tools/cleanup.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=3">
+<link rel="stylesheet" href="../assets/style.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -45,14 +45,27 @@ No files were changed (dry run).</code></pre>
 <div class="prev"><h4>Preview</h4><p><b>Application caches</b></p><p>3,902 files, 3.4 GiB</p><p>Rule: cache-dirs-v2</p><p>Action: move to trash</p></div></div>
 <div class="btns"><span class="btn">Review and untick</span><span class="btn">Dry run</span><span class="btn pri">Confirm</span></div></div>
 <p class="cap">Interface sketch of a preview build. Layout and wording may change before release.</p>
-<h2>Safety approach</h2>
-<ul><li><b>Preview first.</b> Nothing changes until you have seen the exact list of what will happen.</li>
-<li><b>Explicit confirmation.</b> The confirm step states the number of items and the total size.</li>
-<li><b>Reversible by default.</b> Files go to the trash or recycle bin, with a restore log.</li>
-<li><b>Protected locations.</b> System directories and your documents are never candidates.</li></ul>
+<h2>Safety model</h2>
+<div class="sm">
+<div><h3>Never touched</h3><p>System directories, your documents and anything on your exclusion list are never candidates. This is checked in the scanner and again right before a file is moved.</p></div>
+<div><h3>Trash first</h3><p>The default action moves files to the Recycle Bin instead of deleting them. Space is freed when you empty it, not before.</p></div>
+<div><h3>Undo</h3><p>Every run writes a restore log with each moved item and its original path, so nothing depends on memory. A one-step restore command is next in the <a href="../changelog.html">changelog</a>.</p></div>
+<div><h3>No telemetry</h3><p>The tool is not designed to send usage data anywhere. Scan results, plan files and restore logs stay on your machine as local files.</p></div>
+</div>
+<p>Files that changed since the preview, are in use, or sit in a protected location are skipped on apply and reported, never forced.</p>
 <h2>Platforms</h2><p>Windows first, Linux and macOS planned. Written in Rust.</p>
 <h2>Status</h2><p><span class="badge">In development</span> Preview builds are in internal testing. There is no download yet. Progress is tracked in the <a href="../changelog.html">changelog</a>, and the engineering background is in <a href="../blog/cleanup-tool-with-preview.html">this blog post</a>.</p>
-<div class="note"><p>Get notified when it is ready: <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></p></div>
+<h2>FAQ</h2>
+<div class="faq">
+<details><summary>How much will it cost?</summary><p>Pricing has not been announced yet. It will be listed here once it is decided.</p></details>
+<details><summary>When will it be released?</summary><p>The first public release is targeted for Q1 2027 (target: March 1, 2027). Dates are targets and may move; the <a href="../index.html#roadmap">roadmap</a> shows the current state.</p></details>
+<details><summary>Which platforms are supported?</summary><p>Windows first. Linux and macOS builds are planned after the first release.</p></details>
+<details><summary>Does it send any data?</summary><p>No. There is no telemetry: the tool is not designed to send usage data anywhere, and scan results, plans and restore logs stay on your machine.</p></details>
+<details><summary>Does it delete files permanently?</summary><p>No. Files are moved to the Recycle Bin and listed in a restore log. They are only gone for good when you empty the Recycle Bin yourself.</p></details>
+<details><summary>Can I try it now?</summary><p>There is no public download yet. Preview builds are in internal testing; write to us below if you would like early access.</p></details>
+</div>
+<h2>Early access</h2>
+<div class="ea"><div><h3>Write to us for preview builds</h3><p>Preview builds of kway1n Cleanup are in internal testing on Windows. If you would like to be considered for a preview build and tell us what breaks, send a short email about your setup. No form, no newsletter, just email.</p></div><p class="ea-go"><a class="hx-btn" href="mailto:founder@kway1n.top?subject=Early%20access">Email founder@kway1n.top</a></p></div>
 </div>
 <footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
 </div>
