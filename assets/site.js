@@ -4,7 +4,7 @@
 var d=document,root=d.documentElement,red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,IO='IntersectionObserver' in window;
 
 /* terminal cards */
-var tms=d.querySelectorAll('.tm');
+var tms=d.querySelectorAll('.tm:not(.tm-s)');
 if(!red&&IO&&tms.length){
  root.classList.add('tm-on');
  var play=function(t){
@@ -27,12 +27,22 @@ if(!red&&IO&&tms.length){
 }
 
 /* scroll reveal */
-var rv=d.querySelectorAll('.kick,section h2,#tools .card,#approach .card,#work .wk a,#blog .card,#roadmap .road li,#contact p');
+var rv=d.querySelectorAll('.kick,section h2,#tools .card,#approach .card,#work .wk a,#blog .card,#roadmap .road li,#arch .ar li,#dev .gl,#contact .ea');
 if(!red&&IO&&rv.length){
  root.classList.add('rv-on');
  var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target,idx=Array.prototype.indexOf.call(el.parentNode.children,el);
   el.style.transitionDelay=(idx%4)*80+'ms';el.classList.add('in');ro.unobserve(el)})},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
  for(var j=0;j<rv.length;j++){rv[j].classList.add('rv');ro.observe(rv[j])}
+}
+
+/* how it works: steps light up in order as they come into view */
+var hw=d.querySelector('.hw');
+if(hw&&!red&&IO){
+ var st=[],c0=hw.children;for(var q0=0;q0<c0.length;q0++)if(c0[q0].tagName=='LI')st.push(c0[q0]);var want=[],k=0,busy=0;
+ root.classList.add('hw-on');
+ var adv=function(){busy=0;if(k<st.length&&want[k]){st[k].classList.add('lit');k++;busy=1;setTimeout(adv,650)}};
+ var ho=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;for(var w=st.indexOf(e.target);w>=0;w--)want[w]=1;ho.unobserve(e.target)});if(!busy)adv()},{threshold:.5});
+ for(var q=0;q<st.length;q++)ho.observe(st[q]);
 }
 
 /* roadmap progress line */
