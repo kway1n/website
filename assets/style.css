@@ -184,3 +184,39 @@ a.card:hover,.card:hover{border-color:var(--accent);box-shadow:0 0 0 1px #c6f135
 @media(max-width:1000px){.ar{grid-template-columns:minmax(0,1fr);gap:22px}
  .ar li+li:before{left:24px;top:-20px;width:2px;height:16px}.ar li+li:after{left:20px;top:-10px;border:5px solid transparent;border-top:7px solid var(--accent);border-bottom:0}}
 @media(prefers-reduced-motion:reduce){.hw>li,.hw>li:after{transition:none}}
+/* 02.12.2026: footer bağlantıları, kurumsal sayfalar, docs (man), etkileşimli terminal (v=6) */
+footer .fl{float:right;display:flex;gap:16px}
+@media(max-width:600px){footer .fl{float:none;margin-top:8px}}
+.kv{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:10px 20px;margin:0 0 24px}
+.kv dt{color:var(--muted);font-size:15px}
+.kv dd{margin:0;color:#cfd4dd}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr);gap:2px}.kv dd{margin-bottom:12px}}
+.man h2{font:700 15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:1px;color:var(--accent);margin:30px 0 10px}
+.man dl{margin:0}
+.man dt{margin-top:10px}
+.man dd{margin:2px 0 0 24px;color:#cfd4dd}
+.man pre{white-space:pre;max-width:100%}
+.man-hd h1{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.it-note{color:var(--muted);font-size:15px;margin:0 0 16px}
+kbd{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--fg)}
+.it{background:#0b0d11;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.it .tb{display:flex;align-items:center;gap:5px;padding:6px 10px;background:#12151b;border-bottom:1px solid var(--line)}
+.it .tb i{width:7px;height:7px;border-radius:50%;background:#3a4150}
+.it .tb i:first-child{background:var(--accent)}
+.it .tb span{margin-left:auto;font-size:11px;color:var(--muted)}
+.it-fs{margin-left:10px;background:none;border:1px solid var(--line);border-radius:5px;color:var(--muted);font:12px system-ui,sans-serif;padding:2px 8px;cursor:pointer}
+.it-fs:hover,.it-fs:focus-visible{color:var(--fg);border-color:var(--accent)}
+.it-out{height:300px;overflow:auto;padding:12px 14px 4px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd4dd}
+.it-out pre{margin:0 0 10px;padding:0;background:none;border:0;font:inherit;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.it-c:before,.it-in span{content:"$ ";color:var(--accent)}
+.it-c{color:var(--fg)}
+.it-out .ok{color:#4fd1c5}.it-out .er{color:#ff9b8a}
+.it-in{display:flex;gap:8px;align-items:center;padding:8px 14px 12px;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.it-in[hidden]{display:none}
+.it-in input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;caret-color:var(--accent);padding:2px 0}
+.it:focus-within{border-color:#c6f13580}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.it.fs{position:fixed;inset:0;z-index:100;border-radius:0;border:0}
+.it.fs .it-out{height:auto;flex:1 1 auto}
+html.it-lock,html.it-lock body{overflow:hidden}
+@media(max-width:600px){.it-out{height:260px;font-size:12px}}
