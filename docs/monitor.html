@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kway1n-monitor manual - kway1n docs</title>
+<meta name="description" content="Manual page for kway1n-monitor: read-only disk, memory and process view without a background service. Preview, may change.">
+<meta property="og:title" content="kway1n-monitor manual - kway1n docs">
+<meta property="og:description" content="Manual page for kway1n-monitor: read-only disk, memory and process view without a background service. Preview, may change.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/docs/monitor.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html">Tools</a><a href="../docs/index.html" class=on>Docs</a><a href="../blog/index.html">Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="hero man-hd"><p class="kick" aria-hidden="true">$ man kway1n-monitor</p><h1>kway1n-monitor</h1><p class="lead">Show where disk space and memory go, and which processes use them, without a background service.</p>
+<p><span class="badge">Preview, may change</span></p></div>
+<div class="prose man">
+<h2>NAME</h2><p><code>kway1n-monitor</code> &mdash; show where disk space and memory go, and which processes use them, without a background service</p>
+<h2>SYNOPSIS</h2><pre><code>kway1n-monitor [--top N]</code></pre>
+<h2>DESCRIPTION</h2><p>Reads disk, memory and process data directly from the operating system while it is open, and stops when it is closed. No driver, service or elevated component is installed. CPU use is computed from two readings, so a short measuring state appears before the first value. Each view refreshes only the fields it needs.</p><p>Preview builds can also export a snapshot for before/after comparison; its options are not documented here yet.</p>
+<h2>OPTIONS</h2><dl><dt><code>--top N</code></dt><dd>List the N processes using the most memory, after the volume and memory summary.</dd></dl>
+<h2>FILES</h2><dl><dt><code>(none)</code></dt><dd>The monitor writes no files unless you export a snapshot.</dd></dl>
+<h2>EXAMPLES</h2><pre><code>$ kway1n-monitor --top 5
+Volume C:   412 GiB used of 953 GiB
+Memory:     11.2 GiB used of 31.8 GiB
+
+Process               Memory     CPU
+browser.exe          1,840 MiB    4.1%
+editor.exe             920 MiB    1.3%
+build-agent.exe        610 MiB   12.8%
+chat-client.exe        488 MiB    0.6%
+indexer.exe            301 MiB    2.2%
+
+Read-only: nothing was changed.</code></pre><p class="cap">Example output from an internal preview build. Paths and numbers are illustrative.</p>
+<h2>EXIT STATUS</h2><p>0 when the command completes. A non-zero status means the command could not complete, for example when a location cannot be read at all. Exact codes are not final in preview builds.</p>
+<h2>SAFETY</h2><ul><li>Read-only: the monitor never changes, moves or deletes files.</li><li>Nothing keeps running after you close it: no daemon, scheduled task or start-up entry.</li></ul>
+<h2>SEE ALSO</h2><p><a href="../tools/monitor.html">Performance insight</a>, <a href="../blog/performance-monitoring-without-a-service.html">monitoring without a service</a></p>
+<p class="cap">This page describes internal preview builds. Options and output may change before release.</p>
+</div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a><span class="fl"><a href="../company.html">Company</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></span></footer>
+</div>
+</body>
+</html>

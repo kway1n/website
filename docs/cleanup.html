@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kway1n-clean manual - kway1n docs</title>
+<meta name="description" content="Manual page for kway1n-clean: synopsis, options, files, examples, exit status and safety. Preview, may change.">
+<meta property="og:title" content="kway1n-clean manual - kway1n docs">
+<meta property="og:description" content="Manual page for kway1n-clean: synopsis, options, files, examples, exit status and safety. Preview, may change.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kway1n.top/docs/cleanup.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="../index.html">kway<span>1</span>n</a>
+  <nav><a href="../tools/index.html">Tools</a><a href="../docs/index.html" class=on>Docs</a><a href="../blog/index.html">Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+</header>
+<div class="hero man-hd"><p class="kick" aria-hidden="true">$ man kway1n-clean</p><h1>kway1n-clean</h1><p class="lead">Find temporary files, caches and leftovers, preview them, then move them to the trash.</p>
+<p><span class="badge">Preview, may change</span></p></div>
+<div class="prose man">
+<h2>NAME</h2><p><code>kway1n-clean</code> &mdash; find temporary files, caches and leftovers, preview them, then move them to the trash</p>
+<h2>SYNOPSIS</h2><pre><code>kway1n-clean [--dry-run]</code></pre>
+<h2>DESCRIPTION</h2><p>Scans known locations, such as user temporary folders, application caches and leftover installer files. The scan is read-only, and every candidate carries the rule that matched it. The result is written as a plan file.</p><p>Without <code>--dry-run</code>, an interactive review step follows: untick single entries or whole categories, then confirm. The confirm step states the number of items and the total size. On apply, each entry is re-checked against the plan and moved to the Recycle Bin, and a restore log records what was moved and from where.</p>
+<h2>OPTIONS</h2><dl><dt><code>--dry-run</code></dt><dd>Check every plan entry exactly as a real run would and report a per-entry outcome and a summary of the space that would be freed. The plan file is written. No files are changed.</dd></dl>
+<h2>FILES</h2><dl><dt><code>plan-YYYY-MM-DD.json</code></dt><dd>Plan file (format version 2): path, size, modification time, category and matching rule for each entry.</dd><dt><code>restore log</code></dt><dd>Written on every run that moves files. Lists each moved item and its original path.</dd><dt><code>exclusion list</code></dt><dd>A plain config file. Paths listed there are never candidates.</dd></dl>
+<h2>EXAMPLES</h2><pre><code>$ kway1n-clean --dry-run
+Scanning locations (6)...
+  C:\Users\user\AppData\Local\Temp        1,284 files
+  C:\Users\user\AppData\Local\Cache        3,902 files
+  C:\Windows\Temp (readable part)              212 files
+  Downloads\installers (older than 90 days)     17 files
+
+Category            Files      Size
+Temporary files     1,496    1.9 GiB
+Application caches  3,902    3.4 GiB
+Old installers         17    1.1 GiB
+
+Would free: 6.4 GiB in 5,415 files
+Plan written to: plan-2026-12-01.json
+No files were changed (dry run).</code></pre><p class="cap">Example output from an internal preview build. Paths and numbers are illustrative.</p>
+<h2>EXIT STATUS</h2><p>0 when the command completes. A non-zero status means the command could not complete, for example when a location cannot be read at all. Exact codes are not final in preview builds.</p>
+<h2>SAFETY</h2><ul><li>System directories, your documents and paths on the exclusion list are never candidates. This is checked in the scanner and again before a file is moved.</li><li>Files that changed since the preview, are in use or sit in a protected location are skipped and reported, never forced.</li><li>Files go to the Recycle Bin, not deleted permanently. A one-step restore command is next in the <a href="../changelog.html">changelog</a>; until then the restore log shows where each item came from.</li></ul>
+<h2>SEE ALSO</h2><p><a href="../tools/cleanup.html">System cleanup</a>, <a href="files.html">kway1n-files</a>, <a href="../blog/cleanup-tool-with-preview.html">cleanup design notes</a></p>
+<p class="cap">This page describes internal preview builds. Options and output may change before release.</p>
+</div>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a><span class="fl"><a href="../company.html">Company</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></span></footer>
+</div>
+</body>
+</html>
