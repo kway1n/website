@@ -10,13 +10,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kway1n.top/blog/finding-duplicate-files-fast.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=5">
+<link rel="stylesheet" href="../assets/style.css?v=6">
 </head>
 <body>
 <div class="wrap">
 <header>
   <a class="logo" href="../index.html">kway<span>1</span>n</a>
-  <nav><a href="../tools/index.html">Tools</a><a href="../blog/index.html" class=on>Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
+  <nav><a href="../tools/index.html">Tools</a><a href="../docs/index.html">Docs</a><a href="../blog/index.html" class=on>Blog</a><a href="../work/index.html">Work</a><a href="../changelog.html">Changelog</a><a href="../about.html">About</a></nav>
 </header>
 <div class="prose"><p class="meta"><a href="index.html">&larr; Blog</a> &middot; November 4, 2026</p><h1>Finding duplicate files fast: size buckets, partial hashing, then full hashes</h1>
 <p>The obvious way to find duplicate files is to hash every file and group by hash. It is correct and it is slow, because it reads every byte of every file even when most files are clearly unique. For a photo library or a project archive with hundreds of gigabytes, that can take a long time and wear the disk for no reason. Our duplicate finder uses three stages, each cheaper than the next, and only sends files forward when they still look like candidates.</p>
@@ -77,7 +77,7 @@ fn bucket_by_size(paths: impl Iterator&lt;Item = PathBuf&gt;) -&gt; HashMap&lt;u
 
 <h2>What's next</h2><p>Next we are building the duplicate review screen on top of the same plan and preview flow, and testing the staged hashing on larger folders in internal builds.</p>
 <div class="note"><p>Related changelog entry: <a href="../changelog.html#cl-v020">v0.2.0-dev</a></p></div></div>
-<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
+<footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a><span class="fl"><a href="../company.html">Company</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></span></footer>
 </div>
 </body>
 </html>
