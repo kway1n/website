@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kway1n.top/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <div class="strip"><b>Currently building:</b> kway1n Cleanup v0.3 &mdash; preview builds in internal testing <a href="changelog.html">See the changelog &rarr;</a></div><div class="wrap">
@@ -41,6 +41,17 @@
   </div>
   <p class="cap tm-cap">Example output from internal preview builds. Paths and numbers are illustrative.</p>
 </section>
+<section id="how"><p class="kick" aria-hidden="true">$ kway1n-clean --help</p><h2>How it works</h2>
+<ol class="hw">
+<li><p class="hw-n">01 &middot; scan</p><h3>Scan</h3><p>A read-only walk of known locations. Every candidate carries the rule that matched it.</p>
+<div class="tm tm-s hw-x" aria-hidden="true"><div class="tx"><div class="ln cmd">kway1n-clean --dry-run</div><div class="ln m">Scanning locations (6)...</div><div class="ln">Temporary files     1,496</div><div class="ln">Application caches  3,902</div><div class="ln">Old installers         17</div></div></div></li>
+<li><p class="hw-n">02 &middot; preview</p><h3>Preview</h3><p>Review the plan, untick single entries or whole categories, or run a dry run first.</p>
+<div class="tm tm-s hw-x" aria-hidden="true"><div class="tx"><div class="ln"><span class="ck on"></span>Temporary files     1.9 GiB</div><div class="ln"><span class="ck on"></span>Application caches  3.4 GiB</div><div class="ln m"><span class="ck"></span>Old installers      1.1 GiB</div><div class="ln">Would free <em>5.3 GiB</em></div></div></div></li>
+<li><p class="hw-n">03 &middot; confirm</p><h3>Confirm &amp; move to trash</h3><p>Each file is re-checked, then moved to the Recycle Bin. A restore log records where it came from.</p>
+<div class="tm tm-s hw-x" aria-hidden="true"><div class="tx"><div class="ln">Move 5,398 items (5.3 GiB)?</div><div class="ln"><span class="hw-b">Confirm</span></div><div class="ln ok">Moved to Recycle Bin: 5,398</div><div class="ln m">Restore log written.</div></div></div></li>
+</ol>
+<p class="cap tm-cap">Flow of the Cleanup preview builds. Numbers are illustrative.</p>
+</section>
 <section id="approach">
   <p class="kick" aria-hidden="true">// approach</p><h2>Approach</h2>
   <div class="grid">
@@ -50,17 +61,27 @@
   </div>
 </section>
 
+<section id="arch"><p class="kick" aria-hidden="true">// architecture</p><h2>Architecture</h2>
+<ol class="ar">
+<li><b>scanner</b><span>Read-only walk of known locations with a bounded worker pool.</span><code>std::fs::read_dir, one rule per candidate</code></li>
+<li><b>plan file</b><span>Every candidate written down before anything happens.</span><code>struct Plan { entries: Vec&lt;PlanEntry&gt; }, serde to JSON</code></li>
+<li><b>preview</b><span>Review, untick, dry run. The dry run checks entries exactly as a real run would.</span><code>apply(&amp;plan, true) -&gt; RemoveOutcome per entry</code></li>
+<li><b>executor <i>(trash)</i></b><span>Re-checks each entry, moves it to the trash, writes the restore log.</span><code>recheck(e) then move_to_trash(&amp;e.path)</code></li>
+</ol>
+<p class="cap tm-cap">Simplified view of the core crate in the preview builds. Names follow the code in <a href="blog/cleanup-tool-with-preview.html">our cleanup design post</a> and may change.</p>
+</section>
+<section id="dev"><p class="kick" aria-hidden="true">$ git log --oneline -5</p><h2>Recent development</h2><div class="tm tm-s gl"><div class="tb" aria-hidden="true"><i></i><i></i><i></i><span>from the changelog</span></div><div class="tx"><a class="ln" href="changelog.html#cl-v030"><b>v0.3.0-dev</b> <time datetime="2026-11-28">2026-11-28</time> <span>Review step, move to Recycle Bin with a restore log</span></a><a class="ln" href="changelog.html#cl-v021"><b>v0.2.1-dev</b> <time datetime="2026-11-17">2026-11-17</time> <span>Monitor memory and disk views, snapshot export</span></a><a class="ln" href="changelog.html#cl-v020"><b>v0.2.0-dev</b> <time datetime="2026-11-05">2026-11-05</time> <span>Partial-hash stage and byte-by-byte check for duplicates</span></a><a class="ln" href="changelog.html#cl-v011"><b>v0.1.1-dev</b> <time datetime="2026-10-20">2026-10-20</time> <span>Dry-run plan export to JSON, protected locations list</span></a><a class="ln" href="changelog.html#cl-v010"><b>v0.1.0-dev</b> <time datetime="2026-10-08">2026-10-08</time> <span>First scanner, read-only scan report, plan format</span></a></div></div><p class="wk-all"><a href="changelog.html">Full changelog &rarr;</a></p></section>
 <section id="blog"><p class="kick" aria-hidden="true">$ ls -t blog/ | head -3</p><h2>Latest from the blog</h2><div class="grid"><a class="card" href="blog/build-test-release-pipeline-on-aws.html"><div class="meta">November 25, 2026</div><h3>Our build, test and release pipeline on AWS</h3><p>Our build, test and release pipeline is being built on AWS: where builds and tests run, where artifacts go, and what comes later.</p></a><a class="card" href="blog/performance-monitoring-without-a-service.html"><div class="meta">November 13, 2026</div><h3>Performance monitoring without a background service</h3><p>Why a monitoring tool does not need to run all day, and how to read disk, memory and process data on demand.</p></a><a class="card" href="blog/finding-duplicate-files-fast.html"><div class="meta">November 4, 2026</div><h3>Finding duplicate files fast: size buckets, partial hashing, then full hashes</h3><p>A three-stage approach to duplicate detection that avoids reading most of the disk.</p></a></div></section>
 <section id="roadmap"><p class="kick" aria-hidden="true">$ cat ROADMAP</p><h2>Roadmap</h2><ul class="road tl"><li class="done"><span class="badge done">Done</span><em>Oct 2026</em><span>Core scanner, plan format and read-only scan report</span></li><li class="done"><span class="badge done">Done</span><em>Nov 2026</em><span>Duplicate detection prototype: size buckets, partial hash, full hash</span></li><li class="prog"><span class="badge prog">In progress</span><em>Dec 2026</em><span>Cleanup v0.3: review step and move to trash, in internal testing</span></li><li class="prog"><span class="badge prog">In progress</span><em>Q1 2027</em><span>Windows installer and release pipeline with code signing</span></li><li class="plan"><span class="badge plan">Planned</span><em>Q1 2027</em><span>First public release of the desktop application (target: March 1, 2027)</span></li><li class="plan"><span class="badge plan">Planned</span><em>2027</em><span>Linux and macOS builds after the first release</span></li></ul>
 <p style="color:var(--muted);font-size:14px;margin-top:14px">Dates are targets and may move. Details in the <a href="changelog.html">changelog</a>.</p></section>
 <section id="work"><p class="kick" aria-hidden="true">$ ls work/</p><h2>We also build websites</h2><div class="wk"><a href="work/stone-mansion/"><div class="bf"><div class="bb" aria-hidden="true"><i></i><i></i><i></i></div><img src="work/stone-mansion/cover.jpg" alt="" loading="lazy" width="640" height="400"></div><span>Boutique hotel (concept)</span></a><a href="work/desert-glamping/"><div class="bf"><div class="bb" aria-hidden="true"><i></i><i></i><i></i></div><img src="work/desert-glamping/cover.jpg" alt="" loading="lazy" width="640" height="400"></div><span>Glamping camp (concept)</span></a><a href="work/olive-oil/"><div class="bf"><div class="bb" aria-hidden="true"><i></i><i></i><i></i></div><img src="work/olive-oil/cover.jpg" alt="" loading="lazy" width="640" height="400"></div><span>Olive oil brand (concept)</span></a></div><p class="wk-all"><a href="work/index.html">See all work &rarr;</a></p></section>
 <section id="contact" class="contact">
-  <p class="kick" aria-hidden="true">$ mail founder@kway1n.top</p><h2>Contact</h2>
-  <p>Questions or early access: <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></p>
+  <p class="kick" aria-hidden="true">$ mail founder@kway1n.top</p><h2>Early access</h2>
+  <div class="ea"><div><h3>Write to us for preview builds</h3><p>Preview builds of kway1n Cleanup are in internal testing on Windows. If you would like to be considered for a preview build and tell us what breaks, send a short email about your setup. No form, no newsletter, just email.</p></div><p class="ea-go"><a class="hx-btn" href="mailto:founder@kway1n.top?subject=Early%20access">Email founder@kway1n.top</a></p></div>
 </section>
 <footer>&copy; 2026 kway1n &middot; <a href="mailto:founder@kway1n.top">founder@kway1n.top</a></footer>
 </div>
 <script src="assets/hero.js?v=2" defer></script>
-<script src="assets/site.js?v=3" defer></script>
+<script src="assets/site.js?v=4" defer></script>
 </body>
 </html>
